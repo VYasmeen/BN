@@ -1,8 +1,18 @@
+import { useState } from 'react'
 import HelplineBar from '../components/HelplineBar'
 import OrgCard from '../components/OrgCard'
 import { featuredOrganisations } from '../data/featuredOrganisations'
 
+const PAGE_SIZE = 9
+
 export default function Directory({ onNavigate }) {
+  const [currentPage, setCurrentPage] = useState(1)
+  const pageCount = Math.ceil(featuredOrganisations.length / PAGE_SIZE)
+  const pageOrganisations = featuredOrganisations.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE
+  )
+
   return (
     <div className="min-h-screen bg-[#fbf9f4]">
       <HelplineBar />
@@ -16,18 +26,45 @@ export default function Directory({ onNavigate }) {
             Mental health support
           </h1>
           <p className="mt-3 leading-7 text-gray-600">
-            These three services are presented with contact details from their official websites.
-            Check each service’s website for current availability and eligibility.
+            Browse support services from official sources. Availability, eligibility, and contact
+            details can change, so check each service’s website before reaching out.
           </p>
         </header>
 
-        <section aria-label="Three mental health support organisations">
-          <div className="grid items-stretch gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {featuredOrganisations.map((org) => (
+        <section aria-label={`Support organisations, page ${currentPage} of ${pageCount}`}>
+          <div className="grid items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {pageOrganisations.map((org) => (
               <OrgCard key={org.id} org={org} featured />
             ))}
           </div>
         </section>
+
+        {pageCount > 1 && (
+          <nav
+            aria-label="Support directory pagination"
+            className="mt-8 flex items-center justify-center gap-4"
+          >
+            <button
+              type="button"
+              onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+              disabled={currentPage === 1}
+              className="rounded-full border border-olive-300 px-4 py-2 text-sm font-semibold text-olive-900 hover:bg-olive-100 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Previous
+            </button>
+            <span aria-live="polite" className="text-sm font-medium text-olive-800">
+              Page {currentPage} of {pageCount}
+            </span>
+            <button
+              type="button"
+              onClick={() => setCurrentPage((page) => Math.min(pageCount, page + 1))}
+              disabled={currentPage === pageCount}
+              className="rounded-full border border-olive-300 px-4 py-2 text-sm font-semibold text-olive-900 hover:bg-olive-100 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Next
+            </button>
+          </nav>
+        )}
 
         <div className="mt-8 rounded-2xl border border-blush-200 bg-blush-50 p-5 sm:p-6">
           <p className="leading-6 text-olive-900">

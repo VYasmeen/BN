@@ -4,9 +4,12 @@ import Contributors from './pages/Contributors'
 import Directory from './pages/Directory'
 import EducationHub from './pages/EducationHub'
 import Home from './pages/Home'
+import InuChat from './pages/InuChat'
 import Search from './pages/Search'
+import SupportStart from './pages/SupportStart'
 import UserProfile from './pages/UserProfile'
 import Admin from './pages/Admin'
+import InuWidget from './components/InuWidget'
 
 const NAV_ITEMS = [
   { page: 'home', label: 'Home' },
@@ -37,6 +40,8 @@ function NavigationButton({ page, currentPage, onNavigate, children }) {
 
 function App() {
   const [page, setPage] = useState('home')
+  const [initialStory, setInitialStory] = useState('')
+  const [searchQuery, setSearchQuery] = useState('')
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(Boolean(supabase))
 
@@ -62,6 +67,22 @@ function App() {
     }
   }
 
+  const startInuChat = (story) => {
+    setInitialStory(story)
+    setSearchQuery('')
+    setPage('inu')
+  }
+
+  const navigateToPage = (nextPage) => {
+    setSearchQuery('')
+    setPage(nextPage)
+  }
+
+  const searchServices = (query) => {
+    setSearchQuery(query)
+    setPage('search')
+  }
+
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#fbf9f4]">
@@ -77,7 +98,7 @@ function App() {
           <div className="flex h-14 items-center justify-between md:h-full">
             <button
               type="button"
-              onClick={() => setPage('home')}
+              onClick={() => navigateToPage('home')}
               className="flex items-center gap-2 rounded-lg text-left"
               aria-label="Bloom NOW home"
             >
@@ -93,7 +114,7 @@ function App() {
               {user ? (
                 <button
                   type="button"
-                  onClick={() => setPage('profile')}
+                  onClick={() => navigateToPage('profile')}
                   className="rounded-full bg-blush-100 px-3 py-2 text-sm font-semibold text-olive-900"
                 >
                   {user.email.split('@')[0]}
@@ -101,7 +122,7 @@ function App() {
               ) : (
                 <button
                   type="button"
-                  onClick={() => setPage('profile')}
+                  onClick={() => navigateToPage('profile')}
                   className="rounded-full bg-blush-100 px-4 py-2 text-sm font-semibold text-olive-900"
                 >
                   Sign In
@@ -116,18 +137,18 @@ function App() {
                 key={item.page}
                 page={item.page}
                 currentPage={page}
-                onNavigate={setPage}
+                onNavigate={navigateToPage}
               >
                 {item.label}
               </NavigationButton>
             ))}
             {user && (
-              <NavigationButton page="profile" currentPage={page} onNavigate={setPage}>
+              <NavigationButton page="profile" currentPage={page} onNavigate={navigateToPage}>
                 Profile
               </NavigationButton>
             )}
             {user && (
-              <NavigationButton page="admin" currentPage={page} onNavigate={setPage}>
+              <NavigationButton page="admin" currentPage={page} onNavigate={navigateToPage}>
                 Admin
               </NavigationButton>
             )}
@@ -136,7 +157,7 @@ function App() {
           {!user && (
             <button
               type="button"
-              onClick={() => setPage('profile')}
+              onClick={() => navigateToPage('profile')}
               className="hidden rounded-full bg-blush-100 px-4 py-2 text-sm font-semibold text-olive-900 transition-colors hover:bg-blush-200 md:block"
             >
               Sign In
@@ -145,13 +166,30 @@ function App() {
         </div>
       </nav>
 
-      {page === 'home' && <Home onNavigate={setPage} />}
-      {page === 'search' && <Search />}
-      {page === 'directory' && <Directory onNavigate={setPage} />}
-      {page === 'education' && <EducationHub onNavigate={setPage} />}
+      {page === 'home' && <Home onNavigate={navigateToPage} />}
+      {page === 'support-start' && (
+        <SupportStart onNavigate={navigateToPage} onStartChat={startInuChat} />
+      )}
+      {page === 'inu' && (
+        <InuChat
+          initialStory={initialStory}
+          onInitialStorySent={() => setInitialStory('')}
+          onNavigate={navigateToPage}
+        />
+      )}
+      {page === 'search' && <Search initialSearchText={searchQuery} />}
+      {page === 'directory' && <Directory onNavigate={navigateToPage} />}
+      {page === 'education' && <EducationHub onNavigate={navigateToPage} />}
       {page === 'contributors' && <Contributors />}
-      {page === 'profile' && <UserProfile onNavigate={setPage} />}
+      {page === 'profile' && <UserProfile onNavigate={navigateToPage} />}
       {page === 'admin' && <Admin />}
+      {page !== 'inu' && (
+        <InuWidget
+          onNavigate={navigateToPage}
+          onStartChat={startInuChat}
+          onSearch={searchServices}
+        />
+      )}
     </div>
   )
 }

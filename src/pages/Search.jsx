@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import HelplineBar from '../components/HelplineBar'
 import OrgCard from '../components/OrgCard'
 import { mockOrganisations } from '../data/mockOrganisations'
@@ -48,8 +48,29 @@ const LANGUAGES = [
   { value: 'de', label: '🗣️ German' }
 ]
 
-export default function Search() {
-  const [searchText, setSearchText] = useState('')
+function FilterSelect({ id, label, value, options, onChange }) {
+  return (
+    <label htmlFor={id} className="block text-sm font-medium text-olive-900">
+      {label}
+      <select
+        id={id}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className="mt-2 block w-full rounded-xl border border-olive-200 bg-white px-3 py-2.5 text-sm text-olive-900 focus:border-olive-500 focus:outline-none focus:ring-2 focus:ring-olive-200"
+      >
+        <option value="">All {label.toLowerCase()}s</option>
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
+}
+
+export default function Search({ initialSearchText = '' }) {
+  const [searchText, setSearchText] = useState(initialSearchText)
   const [filters, setFilters] = useState({
     regions: [],
     types: [],
@@ -65,12 +86,14 @@ export default function Search() {
   const hasActiveFilters =
     searchText !== '' || Object.values(filters).some(values => values.length > 0)
 
-  const toggleFilter = (filterType, value) => {
+  useEffect(() => {
+    setSearchText(initialSearchText)
+  }, [initialSearchText])
+
+  const setFilter = (filterType, value) => {
     setFilters(prev => ({
       ...prev,
-      [filterType]: prev[filterType].includes(value)
-        ? prev[filterType].filter(v => v !== value)
-        : [...prev[filterType], value]
+      [filterType]: value ? [value] : []
     }))
   }
 
@@ -97,119 +120,70 @@ export default function Search() {
           before relying on them.
         </p>
 
-        {/* Search Bar */}
         <div className="mb-8">
+          <label htmlFor="service-search" className="mb-2 block text-sm font-medium text-olive-900">
+            Search by organisation or location
+          </label>
           <input
+            id="service-search"
             type="text"
-            placeholder="Search by name, type, location..."
+            placeholder="Enter an organisation, city, country, or region"
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
-            className="w-full rounded-lg border border-gray-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-olive-500"
+            className="w-full rounded-xl border border-olive-200 bg-white px-4 py-3 text-olive-900 focus:border-olive-500 focus:outline-none focus:ring-2 focus:ring-olive-200"
           />
         </div>
 
-        {/* Filters */}
-        <div className="bg-white p-6 rounded-lg shadow mb-8">
-          <div className="flex justify-between items-center mb-4">
-            <h2 className="text-lg font-semibold">Filters</h2>
+        <div className="mb-8 rounded-2xl border border-olive-100 bg-white p-5 shadow-sm sm:p-6">
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-lg font-semibold text-olive-900">Filters</h2>
             {hasActiveFilters && (
               <button
+                type="button"
                 onClick={clearFilters}
-                className="text-olive-700 hover:text-olive-900 text-sm font-medium"
+                className="text-sm font-semibold text-olive-700 hover:text-olive-900"
               >
                 Clear all
               </button>
             )}
           </div>
 
-          {/* Region Filter */}
-          <div className="mb-6">
-            <h3 className="font-medium text-gray-900 mb-3">Region</h3>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              {REGIONS.map(region => (
-                <label key={region.value} className="flex cursor-pointer items-center rounded-md px-2 py-1 transition-colors hover:bg-blush-50">
-                  <input
-                    type="checkbox"
-                    checked={filters.regions.includes(region.value)}
-                    onChange={() => toggleFilter('regions', region.value)}
-                    className="rounded border-gray-300 text-olive-700"
-                  />
-                  <span className="ml-2 text-sm text-gray-700">{region.label}</span>
-                </label>
-              ))}
-            </div>
-          </div>
-
-          {/* Type Filter */}
-          <div className="mb-6">
-            <h3 className="font-medium text-gray-900 mb-3">Service Type</h3>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-              {TYPES.map(type => (
-                <label key={type.value} className="flex cursor-pointer items-center rounded-md px-2 py-1 transition-colors hover:bg-blush-50">
-                  <input
-                    type="checkbox"
-                    checked={filters.types.includes(type.value)}
-                    onChange={() => toggleFilter('types', type.value)}
-                    className="rounded border-gray-300 text-olive-700"
-                  />
-                  <span className="ml-2 text-sm text-gray-700">{type.label}</span>
-                </label>
-              ))}
-            </div>
-          </div>
-
-          {/* Cost Type Filter */}
-          <div className="mb-6">
-            <h3 className="font-medium text-gray-900 mb-3">Cost</h3>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-              {COST_TYPES.map(cost => (
-                <label key={cost.value} className="flex cursor-pointer items-center rounded-md px-2 py-1 transition-colors hover:bg-blush-50">
-                  <input
-                    type="checkbox"
-                    checked={filters.costTypes.includes(cost.value)}
-                    onChange={() => toggleFilter('costTypes', cost.value)}
-                    className="rounded border-gray-300 text-olive-700"
-                  />
-                  <span className="ml-2 text-sm text-gray-700">{cost.label}</span>
-                </label>
-              ))}
-            </div>
-          </div>
-
-          {/* Modality Filter */}
-          <div className="mb-6">
-            <h3 className="font-medium text-gray-900 mb-3">Support Method</h3>
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-              {MODALITIES.map(mod => (
-                <label key={mod.value} className="flex cursor-pointer items-center rounded-md px-2 py-1 transition-colors hover:bg-blush-50">
-                  <input
-                    type="checkbox"
-                    checked={filters.modalities.includes(mod.value)}
-                    onChange={() => toggleFilter('modalities', mod.value)}
-                    className="rounded border-gray-300 text-olive-700"
-                  />
-                  <span className="ml-2 text-sm text-gray-700">{mod.label}</span>
-                </label>
-              ))}
-            </div>
-          </div>
-
-          {/* Language Filter */}
-          <div>
-            <h3 className="font-medium text-gray-900 mb-3">Language</h3>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              {LANGUAGES.map(lang => (
-                <label key={lang.value} className="flex cursor-pointer items-center rounded-md px-2 py-1 transition-colors hover:bg-blush-50">
-                  <input
-                    type="checkbox"
-                    checked={filters.languages.includes(lang.value)}
-                    onChange={() => toggleFilter('languages', lang.value)}
-                    className="rounded border-gray-300 text-olive-700"
-                  />
-                  <span className="ml-2 text-sm text-gray-700">{lang.label}</span>
-                </label>
-              ))}
-            </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <FilterSelect
+              id="region-filter"
+              label="Region"
+              value={filters.regions[0] || ''}
+              options={REGIONS}
+              onChange={(value) => setFilter('regions', value)}
+            />
+            <FilterSelect
+              id="type-filter"
+              label="Service type"
+              value={filters.types[0] || ''}
+              options={TYPES}
+              onChange={(value) => setFilter('types', value)}
+            />
+            <FilterSelect
+              id="cost-filter"
+              label="Cost"
+              value={filters.costTypes[0] || ''}
+              options={COST_TYPES}
+              onChange={(value) => setFilter('costTypes', value)}
+            />
+            <FilterSelect
+              id="modality-filter"
+              label="Support method"
+              value={filters.modalities[0] || ''}
+              options={MODALITIES}
+              onChange={(value) => setFilter('modalities', value)}
+            />
+            <FilterSelect
+              id="language-filter"
+              label="Language"
+              value={filters.languages[0] || ''}
+              options={LANGUAGES}
+              onChange={(value) => setFilter('languages', value)}
+            />
           </div>
         </div>
 
@@ -228,7 +202,7 @@ export default function Search() {
           ) : (
             <div className="space-y-4">
               {filteredOrgs.map(org => (
-                <OrgCard key={org.id} org={org} />
+                <OrgCard key={org.id} org={org} featured />
               ))}
             </div>
           )}

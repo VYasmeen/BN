@@ -52,6 +52,13 @@ export default function Home({ onNavigate }) {
               </button>
               <button
                 type="button"
+                onClick={() => onNavigate('support-start')}
+                className="rounded-full border border-olive-300 bg-white/70 px-6 py-3 font-semibold text-olive-900 transition hover:bg-white"
+              >
+                Talk it through
+              </button>
+              <button
+                type="button"
                 onClick={() => onNavigate('search')}
                 className="rounded-full border border-olive-300 bg-white/70 px-6 py-3 font-semibold text-olive-900 transition hover:bg-white"
               >
