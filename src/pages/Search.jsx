@@ -84,7 +84,7 @@ export default function Search({ initialSearchText = '' }) {
     [searchText, filters]
   )
   const hasActiveFilters =
-    searchText !== '' || Object.values(filters).some(values => values.length > 0)
+    searchText.trim() !== '' || Object.values(filters).some(values => values.length > 0)
 
   useEffect(() => {
     setSearchText(initialSearchText)
@@ -187,26 +187,36 @@ export default function Search({ initialSearchText = '' }) {
           </div>
         </div>
 
-        {/* Results */}
-        <div>
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold">
-              {filteredOrgs.length} result{filteredOrgs.length !== 1 ? 's' : ''} found
-            </h2>
-          </div>
+        {hasActiveFilters ? (
+          <section aria-live="polite" aria-label="Search results">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-lg font-semibold">
+                {filteredOrgs.length} result{filteredOrgs.length !== 1 ? 's' : ''} found
+              </h2>
+            </div>
 
-          {filteredOrgs.length === 0 ? (
-            <div className="rounded-lg border border-blush-200 bg-blush-100 p-6 text-center">
-              <p className="text-blush-900">No services match your filters. Try adjusting your search.</p>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {filteredOrgs.map(org => (
-                <OrgCard key={org.id} org={org} featured />
-              ))}
-            </div>
-          )}
-        </div>
+            {filteredOrgs.length === 0 ? (
+              <div className="rounded-lg border border-blush-200 bg-blush-100 p-6 text-center">
+                <p className="text-blush-900">
+                  No services match your search. Try another location or adjust your filters.
+                </p>
+              </div>
+            ) : (
+              <div className="grid items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {filteredOrgs.map(org => (
+                  <OrgCard key={org.id} org={org} featured />
+                ))}
+              </div>
+            )}
+          </section>
+        ) : (
+          <div
+            role="status"
+            className="rounded-2xl border border-olive-100 bg-white p-6 text-center text-olive-800"
+          >
+            Enter a location or choose a filter to see matching services.
+          </div>
+        )}
 
         <div className="mt-12 rounded border border-blush-200 bg-blush-100 p-4">
           <p className="text-sm text-olive-900">

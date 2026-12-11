@@ -74,15 +74,24 @@ test('the support choice page offers a scripted Inu demo or human support', asyn
   assert.match(html, /opens the directory without sending this note/)
 })
 
-test('search has location search, dropdown filters, and support-style organisation cards', async () => {
-  const html = await renderPage('/src/pages/Search.jsx', { initialSearchText: '' })
+test('search waits for user input and then shows matching support-style cards', async () => {
+  const idleHtml = await renderPage('/src/pages/Search.jsx', { initialSearchText: '' })
 
-  assert.match(html, /Search by organisation or location/)
-  assert.match(html, /Enter an organisation, city, country, or region/)
-  assert.match(html, /id="region-filter"/)
-  assert.match(html, /id="type-filter"/)
-  assert.doesNotMatch(html, /type="checkbox"/)
-  assert.match(html, /min-h-\[390px\]/)
+  assert.match(idleHtml, /Search by organisation or location/)
+  assert.match(idleHtml, /Enter an organisation, city, country, or region/)
+  assert.match(idleHtml, /id="region-filter"/)
+  assert.match(idleHtml, /id="type-filter"/)
+  assert.doesNotMatch(idleHtml, /type="checkbox"/)
+  assert.match(idleHtml, /Enter a location or choose a filter/)
+  assert.doesNotMatch(idleHtml, /<article\b/)
+
+  const resultsHtml = await renderPage('/src/pages/Search.jsx', {
+    initialSearchText: 'Mumbai'
+  })
+
+  assert.equal((resultsHtml.match(/<article\b/g) || []).length, 2)
+  assert.match(resultsHtml, /min-h-\[390px\]/)
+  assert.match(resultsHtml, /grid items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3/)
 })
 
 test('the floating Inu widget offers chat, human support, and service search routes', async () => {
