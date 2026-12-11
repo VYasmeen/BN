@@ -4,8 +4,8 @@
 
 body {
   margin: 0;
-  background-color: #fff8f7;
-  color: #34352e;
+  background-color: #fbf9f4;
+  color: #344333;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
     'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
     sans-serif;
@@ -30,6 +30,34 @@ button:not(:disabled):active {
 :focus-visible {
   outline: 3px solid #8c9847;
   outline-offset: 3px;
+}
+
+.hero-entrance {
+  animation: hero-entrance 700ms ease-out both;
+}
+
+.hero-float {
+  animation: hero-float 6s ease-in-out infinite;
+}
+
+@keyframes hero-entrance {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hero-float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

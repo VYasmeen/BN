@@ -7,133 +7,144 @@ const MODALITY_ICONS = {
 }
 
 const TYPE_ICONS = {
-  therapist: '👨‍⚕️',
+  therapist: '👩‍⚕️',
   ngo: '🤝',
   helpline: '☎️',
   hospital: '🏥',
   support_group: '👥',
-  crisis_center: '🚨'
+  crisis_center: '🆘'
 }
 
-export default function OrgCard({ org }) {
-  const renderStars = (rating) => {
-    const stars = '⭐'.repeat(Math.round(rating))
-    const empty = '☆'.repeat(5 - Math.round(rating))
-    return stars + empty
-  }
+const LANGUAGE_NAMES = {
+  en: 'English',
+  es: 'Spanish',
+  hi: 'Hindi',
+  fr: 'French',
+  pt: 'Portuguese',
+  zh: 'Chinese',
+  ja: 'Japanese',
+  de: 'German',
+  ta: 'Tamil',
+  tl: 'Tagalog',
+  id: 'Indonesian',
+  zu: 'Zulu',
+  xh: 'Xhosa',
+  sw: 'Swahili',
+  ms: 'Malay'
+}
 
-  const typeIcon = TYPE_ICONS[org.type] || '📌'
+export default function OrgCard({ org, featured = false }) {
+  const phone = org.contacts?.find((contact) => contact.type === 'phone')
+  const logo = org.logo_text || TYPE_ICONS[org.type] || '♡'
 
   return (
-    <div className="rounded-xl border border-blush-200 bg-white p-6 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-olive-300 hover:shadow-lg">
-      {/* Header */}
-      <div className="flex justify-between items-start mb-3">
-        <div className="flex-1">
-          <div className="flex items-center gap-2 mb-1">
-            <span className="text-2xl">{typeIcon}</span>
-            <h3 className="text-xl font-bold text-gray-900">{org.name}</h3>
+    <article
+      className={`flex h-full flex-col rounded-2xl border border-olive-100 bg-white p-6 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-olive-300 hover:shadow-lg ${
+        featured ? 'min-h-[390px]' : ''
+      }`}
+    >
+      <div className="flex items-start gap-4">
+        <div
+          aria-hidden="true"
+          className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-[#edf2eb] text-lg font-bold text-olive-800"
+        >
+          {logo}
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-lg font-semibold leading-6 text-olive-900">{org.name}</h2>
+            {org.contact_verified && (
+              <span className="rounded-full bg-olive-50 px-2.5 py-1 text-xs font-semibold text-olive-800">
+                Official contact
+              </span>
+            )}
+            {!featured && !org.contact_verified && (
+              <span className="rounded-full bg-blush-100 px-2.5 py-1 text-xs font-semibold text-blush-900">
+                Sample listing
+              </span>
+            )}
           </div>
-          <p className="text-sm text-gray-500">{org.city ? `${org.city}, ${org.country}` : org.country}</p>
-        </div>
-        <div className="flex gap-2">
-          {org.verified && (
-            <span className="whitespace-nowrap rounded bg-olive-100 px-2 py-1 text-xs font-semibold text-olive-800">
-              ✓ Verified
-            </span>
-          )}
-          {org.rating && org.rating > 0 && (
-            <span title={`${org.rating}/5 stars (${org.rating_count} reviews)`} className="text-sm font-medium">
-              {renderStars(org.rating)}
-            </span>
+          {(org.city || org.country) && (
+            <p className="mt-1 text-sm text-gray-500">
+              {[org.city, org.country].filter(Boolean).join(', ')}
+            </p>
           )}
         </div>
       </div>
 
-      {/* Description */}
-      <p className="text-gray-700 mb-4">{org.short_desc}</p>
+      <p className="mt-5 leading-6 text-gray-700">{org.short_desc}</p>
 
-      {/* Tags */}
-      <div className="mb-4 flex flex-wrap gap-2">
-        {/* Cost */}
-        <span className="inline-block rounded-full bg-blush-100 px-3 py-1 text-xs font-medium text-blush-800">
-          {org.cost_type === 'free' && '🆓 Free'}
-          {org.cost_type === 'sliding_scale' && '💰 Sliding Scale'}
-          {org.cost_type === 'paid' && org.cost_per_session && `💳 $${org.cost_per_session}/session`}
-          {org.cost_type === 'paid' && !org.cost_per_session && '💳 Paid'}
+      {org.support_label && (
+        <span className="mt-4 inline-flex w-fit rounded-full bg-blush-50 px-3 py-1 text-xs font-semibold text-blush-800">
+          {org.support_label}
         </span>
+      )}
 
-        {/* Modalities */}
-        {org.modalities && org.modalities.map(mod => (
-          <span key={mod} className="inline-block rounded-full bg-blush-50 px-3 py-1 text-xs font-medium text-blush-800">
-            {MODALITY_ICONS[mod] || '📌'} {mod.replace('_', ' ')}
-          </span>
-        ))}
-      </div>
-
-      {/* Languages */}
-      {org.languages && org.languages.length > 0 && (
-        <div className="mb-4 p-3 bg-gray-50 rounded">
-          <p className="text-xs text-gray-600 font-medium mb-1">Languages: </p>
-          <div className="flex flex-wrap gap-2">
-            {org.languages.map(lang => (
-              <span key={lang} className="text-sm font-medium text-gray-700">
-                {lang === 'en' && '🇬🇧 English'}
-                {lang === 'es' && '🇪🇸 Spanish'}
-                {lang === 'hi' && '🇮🇳 Hindi'}
-                {lang === 'fr' && '🇫🇷 French'}
-                {lang === 'pt' && '🇧🇷 Portuguese'}
-                {lang === 'zh' && '🇨🇳 Chinese'}
-                {lang === 'ja' && '🇯🇵 Japanese'}
-                {lang === 'de' && '🇩🇪 German'}
-                {lang === 'ta' && '🇮🇳 Tamil'}
-                {lang === 'tl' && '🇵🇭 Tagalog'}
-                {lang === 'id' && '🇮🇩 Indonesian'}
-                {lang === 'zu' && '🇿🇦 Zulu'}
-                {lang === 'xh' && '🇿🇦 Xhosa'}
-                {lang === 'sw' && '🇰🇪 Swahili'}
-                {lang === 'ms' && '🇲🇾 Malay'}
-                {!['en', 'es', 'hi', 'fr', 'pt', 'zh', 'ja', 'de', 'ta', 'tl', 'id', 'zu', 'xh', 'sw', 'ms'].includes(lang) && lang.toUpperCase()}
+      {!featured && (
+        <>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {org.cost_type && (
+              <span className="rounded-full bg-blush-100 px-3 py-1 text-xs font-medium text-blush-800">
+                {org.cost_type === 'free' && 'Free'}
+                {org.cost_type === 'sliding_scale' && 'Sliding scale'}
+                {org.cost_type === 'paid' && org.cost_per_session && `$${org.cost_per_session}/session`}
+                {org.cost_type === 'paid' && !org.cost_per_session && 'Paid'}
+              </span>
+            )}
+            {org.modalities?.map((modality) => (
+              <span
+                key={modality}
+                className="rounded-full bg-blush-50 px-3 py-1 text-xs font-medium text-blush-800"
+              >
+                {MODALITY_ICONS[modality] || '•'} {modality.replace('_', ' ')}
               </span>
             ))}
           </div>
-        </div>
+
+          {org.languages?.length > 0 && (
+            <p className="mt-4 text-sm text-gray-600">
+              <span className="font-medium">Languages: </span>
+              {org.languages.map((language) => LANGUAGE_NAMES[language] || language.toUpperCase()).join(', ')}
+            </p>
+          )}
+        </>
       )}
 
-      {/* Availability */}
       {org.availability?.notes && (
-        <div className="mb-4 text-sm text-gray-600">
-          <span className="font-medium">Hours:</span> {org.availability.notes}
-        </div>
+        <p className="mt-4 text-sm text-gray-600">
+          <span className="font-medium">Hours: </span>
+          {org.availability.notes}
+        </p>
       )}
 
-      {/* Actions */}
-      <div className="flex gap-3 pt-4 border-t border-gray-200">
-        {org.website_url && (
+      {org.crisis_support && (
+        <p className="mt-3 text-sm text-olive-800">
+          This is a listening support line, not an emergency service.
+        </p>
+      )}
+
+      <div className="mt-auto flex items-center justify-between gap-3 border-t border-olive-100 pt-5">
+        {org.website_url && org.contact_verified ? (
           <a
             href={org.website_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex-1 rounded border border-olive-300 bg-olive-50 px-4 py-2 text-center font-medium text-olive-800 hover:bg-olive-100"
+            className="rounded-full border border-olive-300 px-4 py-2 text-center text-sm font-semibold text-olive-800 transition hover:bg-olive-50"
           >
             Visit Website
           </a>
+        ) : (
+          <span />
         )}
-        {org.contacts && org.contacts[0] && org.contacts[0].type === 'phone' && (
+        {phone && org.contact_verified && (
           <a
-            href={`tel:${org.contacts[0].value}`}
-            className="flex-1 rounded bg-olive-700 px-4 py-2 text-center font-medium text-white hover:bg-olive-800"
+            href={`tel:${phone.value.replace(/[^\d+]/g, '')}`}
+            className="ml-auto rounded-full bg-olive-700 px-4 py-2 text-center text-sm font-semibold text-white transition hover:bg-olive-800"
           >
             Call Now
           </a>
         )}
       </div>
-
-      {/* Footer */}
-      {org.verified && (
-        <p className="mt-3 text-xs text-gray-600">
-          ✓ Verified by community
-        </p>
-      )}
-    </div>
+    </article>
   )
 }

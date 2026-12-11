@@ -99,7 +99,7 @@ export default function Admin() {
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-blush-50">
+      <div className="min-h-screen bg-[#fbf9f4]">
         <HelplineBar />
         <div className="max-w-2xl mx-auto py-12 px-4">
           <h1 className="text-2xl font-bold mb-6">Admin Dashboard</h1>
@@ -140,7 +140,7 @@ export default function Admin() {
   }
 
   return (
-    <div className="min-h-screen bg-blush-50">
+    <div className="min-h-screen bg-[#fbf9f4]">
       <HelplineBar />
 
       <div className="max-w-6xl mx-auto px-4 py-6">

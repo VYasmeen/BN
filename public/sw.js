@@ -1,11 +1,15 @@
-const CACHE_NAME = 'bloom-now-v1'
+const CACHE_NAME = 'bloom-now-v2'
 const urlsToCache = [
   '/',
   '/index.html',
-  '/manifest.json'
+  '/manifest.json',
+  '/bloom-now-logo.png',
+  '/bloom-now-icon-192.png',
+  '/bloom-now-icon-512.png'
 ]
 
 self.addEventListener('install', (event) => {
+  self.skipWaiting()
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then((cache) => cache.addAll(urlsToCache))
@@ -56,6 +60,6 @@ self.addEventListener('activate', (event) => {
           }
         })
       )
-    })
+    }).then(() => self.clients.claim())
   )
 })

@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabaseClient'
 import HelplineBar from '../components/HelplineBar'
 import OrgCard from '../components/OrgCard'
 
-export default function UserProfile() {
+export default function UserProfile({ onNavigate }) {
   const [user, setUser] = useState(null)
   const [profile, setProfile] = useState(null)
   const [bookmarks, setBookmarks] = useState([])
@@ -82,7 +82,7 @@ export default function UserProfile() {
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-blush-50">
+      <div className="min-h-screen bg-[#fbf9f4]">
         <HelplineBar />
         <div className="max-w-2xl mx-auto px-4 py-12">
           <div className="bg-white p-8 rounded-lg shadow text-center">
@@ -110,7 +110,7 @@ export default function UserProfile() {
   }
 
   return (
-    <div className="min-h-screen bg-blush-50">
+    <div className="min-h-screen bg-[#fbf9f4]">
       <HelplineBar />
 
       <div className="max-w-4xl mx-auto px-4 py-6">
@@ -230,9 +230,13 @@ export default function UserProfile() {
           {bookmarks.length === 0 ? (
             <div className="text-center py-12 text-gray-500">
               <p>No bookmarks yet. Start saving your favorite services!</p>
-              <a href="/search" className="mt-3 inline-block font-medium text-olive-700 hover:text-olive-900 hover:underline">
+              <button
+                type="button"
+                onClick={() => onNavigate('search')}
+                className="mt-3 inline-block font-medium text-olive-700 hover:text-olive-900 hover:underline"
+              >
                 Browse Services →
-              </a>
+              </button>
             </div>
           ) : (
             <div className="space-y-4">
@@ -246,7 +250,11 @@ export default function UserProfile() {
         <div className="mt-8 rounded-lg border border-blush-200 bg-blush-100 p-6">
           <h3 className="mb-2 font-bold text-olive-900">Need Help?</h3>
           <p className="text-sm text-olive-900">
-            If you have questions about your profile or need support, <a href="/search" className="underline font-medium">find a support service</a> or contact us.
+            If you have questions about your profile or need support,{' '}
+            <button type="button" onClick={() => onNavigate('search')} className="underline font-medium">
+              find a support service
+            </button>{' '}
+            or contact us.
           </p>
         </div>
       </div>

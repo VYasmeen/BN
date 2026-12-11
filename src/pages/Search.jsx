@@ -86,12 +86,16 @@ export default function Search() {
   }
 
   return (
-    <div className="min-h-screen bg-blush-50">
+    <div className="min-h-screen bg-[#fbf9f4]">
       <HelplineBar />
 
       <div className="max-w-6xl mx-auto px-4 py-6">
         <h1 className="text-3xl font-bold text-gray-900 mb-2">Search Mental Health Services</h1>
-        <p className="text-gray-600 mb-6">Find support worldwide. All services are verified.</p>
+        <p className="text-gray-600 mb-6">
+          Search the wider sample directory by name, location, or service type. Its listings and
+          contact details are not verified; confirm details on an organisation’s official website
+          before relying on them.
+        </p>
 
         {/* Search Bar */}
         <div className="mb-8">
@@ -232,7 +236,9 @@ export default function Search() {
 
         <div className="mt-12 rounded border border-blush-200 bg-blush-100 p-4">
           <p className="text-sm text-olive-900">
-            <span className="font-semibold">Tip:</span> All listed services are verified. If you can't find what you need, contact your local health authority for recommendations.
+            <span className="font-semibold">Please note:</span> The wider directory contains sample
+            listings. Do not rely on contact details there. Browse Support for three services with
+            details checked against their official websites.
           </p>
         </div>
       </div>

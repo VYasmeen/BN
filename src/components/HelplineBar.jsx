@@ -31,7 +31,7 @@ export default function HelplineBar() {
   }
 
   return (
-    <div className="sticky top-0 z-50 bg-rose-700 text-white shadow-lg">
+    <div className="sticky top-24 z-30 bg-rose-700 text-white shadow-lg md:top-[72px]">
       <div className="max-w-4xl mx-auto px-4 py-3">
         <button
           onClick={() => setExpanded(!expanded)}

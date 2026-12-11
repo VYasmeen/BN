@@ -11,7 +11,7 @@ const CATEGORIES = [
   { value: 'resources', label: 'Resources' }
 ]
 
-export default function EducationHub() {
+export default function EducationHub({ onNavigate }) {
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [selectedArticle, setSelectedArticle] = useState(null)
 
@@ -21,7 +21,7 @@ export default function EducationHub() {
 
   if (selectedArticle) {
     return (
-      <div className="min-h-screen bg-blush-50">
+      <div className="min-h-screen bg-[#fbf9f4]">
         <HelplineBar />
         <div className="max-w-4xl mx-auto px-4 py-6">
           <button
@@ -61,7 +61,10 @@ export default function EducationHub() {
 
             <div className="mt-12 rounded border border-blush-200 bg-blush-100 p-6">
               <p className="text-sm text-olive-900">
-                <span className="font-semibold">Need professional help?</span> Find qualified therapists and support services in the <a href="/search" className="underline">directory</a>.
+                <span className="font-semibold">Need professional help?</span> Find qualified therapists and support services in the{' '}
+                <button type="button" onClick={() => onNavigate('search')} className="underline">
+                  directory
+                </button>.
               </p>
             </div>
           </article>
@@ -71,7 +74,7 @@ export default function EducationHub() {
   }
 
   return (
-    <div className="min-h-screen bg-blush-50">
+    <div className="min-h-screen bg-[#fbf9f4]">
       <HelplineBar />
 
       <div className="max-w-6xl mx-auto px-4 py-6">
@@ -129,7 +132,11 @@ export default function EducationHub() {
         <div className="mt-12 rounded-lg border border-blush-200 bg-gradient-to-r from-blush-100 to-blush-50 p-6">
           <h3 className="text-lg font-bold mb-2">Want to contribute?</h3>
           <p className="text-gray-700 mb-4">We're looking for mental health professionals and educators to contribute content.</p>
-          <button className="rounded bg-olive-700 px-6 py-2 font-medium text-white hover:bg-olive-800">
+          <button
+            type="button"
+            onClick={() => onNavigate('contributors')}
+            className="rounded bg-olive-700 px-6 py-2 font-medium text-white hover:bg-olive-800"
+          >
             Contribute Content
           </button>
         </div>
