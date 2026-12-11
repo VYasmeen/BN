@@ -52,6 +52,14 @@ test('the app renders its welcoming home page without Supabase credentials', asy
     assert.match(html, /A little support can help you bloom/)
     assert.match(html, /Explore support/)
     assert.doesNotMatch(html, /Search Mental Health Services/)
+
+    const navigationHtml = html.match(/<nav\b[\s\S]*?<\/nav>/)?.[0] || ''
+    const navigationLabels = ['Home', 'Support', 'Search', 'Learn', 'Contribute']
+    const navigationPositions = navigationLabels.map(label =>
+      navigationHtml.indexOf(`>${label}</button>`)
+    )
+    assert.ok(navigationPositions.every(position => position >= 0))
+    assert.deepEqual([...navigationPositions].sort((a, b) => a - b), navigationPositions)
   } finally {
     await server?.close()
     await rm(envDir, { recursive: true, force: true })
@@ -60,6 +68,18 @@ test('the app renders its welcoming home page without Supabase credentials', asy
     if (originalKey === undefined) delete process.env.VITE_SUPABASE_ANON_KEY
     else process.env.VITE_SUPABASE_ANON_KEY = originalKey
   }
+})
+
+test('free international helpline numbers are visible without expanding a dropdown', async () => {
+  const html = await renderPage('/src/components/HelplineBar.jsx', {})
+
+  assert.match(html, /Immediate support · Free helplines/)
+  assert.match(html, /href="tel:14416"/)
+  assert.match(html, /href="tel:988"/)
+  assert.match(html, /href="tel:116123"/)
+  assert.match(html, /href="tel:1737"/)
+  assert.match(html, /Find a verified local helpline/)
+  assert.doesNotMatch(html, /aria-expanded/)
 })
 
 test('the support choice page offers a scripted Inu demo or human support', async () => {
@@ -92,6 +112,12 @@ test('search waits for user input and then shows matching support-style cards', 
   assert.equal((resultsHtml.match(/<article\b/g) || []).length, 2)
   assert.match(resultsHtml, /min-h-\[390px\]/)
   assert.match(resultsHtml, /grid items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3/)
+
+  const correctedLocationHtml = await renderPage('/src/pages/Search.jsx', {
+    initialSearchText: 'Banglore, Karnataka'
+  })
+
+  assert.match(correctedLocationHtml, /Bangalore, Karnataka, India/)
 })
 
 test('the floating Inu widget offers chat, human support, and service search routes', async () => {
@@ -144,7 +170,14 @@ test('the support directory renders nine cards per page with official contact li
     assert.match(html, /href="tel:9152987821"/)
     assert.match(html, /href="tel:03001233393"/)
     assert.match(html, /href="tel:116123"/)
-    assert.equal((html.match(/target="_blank" rel="noopener noreferrer"/g) || []).length, 9)
+    const organisationCards = html.match(/<article\b[\s\S]*?<\/article>/g) || []
+    assert.equal(
+      organisationCards.reduce(
+        (total, card) => total + (card.match(/target="_blank" rel="noopener noreferrer"/g) || []).length,
+        0
+      ),
+      9
+    )
   } finally {
     await server?.close()
     await rm(envDir, { recursive: true, force: true })

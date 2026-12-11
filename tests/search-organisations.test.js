@@ -20,6 +20,20 @@ test('searching with a one-character typo still finds a city', () => {
   assert.deepEqual(multipleTypos, [])
 })
 
+test('location search ignores case and tolerates repeated characters', () => {
+  const results = mockOrganisations.filter(org => matchesOrganisationSearch(org, 'BAAANGLORE'))
+
+  assert.deepEqual(results.map(org => org.name), ['The Wellness Collective India'])
+})
+
+test('location search matches a misspelled city with its state', () => {
+  const results = mockOrganisations.filter(org =>
+    matchesOrganisationSearch(org, 'Banglore, Karnataka')
+  )
+
+  assert.deepEqual(results.map(org => org.name), ['The Wellness Collective India'])
+})
+
 test('searching for a country or region is case-insensitive', () => {
   const indiaService = mockOrganisations.find(org => org.name === 'iCall Foundation')
   const northAmericanService = mockOrganisations.find(org => org.region === 'north_america')

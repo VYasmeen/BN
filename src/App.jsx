@@ -13,9 +13,9 @@ import InuWidget from './components/InuWidget'
 
 const NAV_ITEMS = [
   { page: 'home', label: 'Home' },
-  { page: 'education', label: 'Learn' },
   { page: 'directory', label: 'Support' },
   { page: 'search', label: 'Search' },
+  { page: 'education', label: 'Learn' },
   { page: 'contributors', label: 'Contribute' }
 ]
 

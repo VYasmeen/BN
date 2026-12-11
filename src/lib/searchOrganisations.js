@@ -1,50 +1,63 @@
-function isWithinOneEdit(query, word) {
-  if (Math.abs(query.length - word.length) > 1) return false
+function isWithinEditDistance(query, word, maxEdits) {
+  if (Math.abs(query.length - word.length) > maxEdits) return false
 
-  let queryIndex = 0
-  let wordIndex = 0
-  let edits = 0
+  let previousRow = Array.from({ length: word.length + 1 }, (_, index) => index)
 
-  while (queryIndex < query.length && wordIndex < word.length) {
-    if (query[queryIndex] === word[wordIndex]) {
-      queryIndex += 1
-      wordIndex += 1
-      continue
+  for (let queryIndex = 1; queryIndex <= query.length; queryIndex += 1) {
+    const currentRow = [queryIndex]
+
+    for (let wordIndex = 1; wordIndex <= word.length; wordIndex += 1) {
+      const substitutionCost = query[queryIndex - 1] === word[wordIndex - 1] ? 0 : 1
+      currentRow[wordIndex] = Math.min(
+        previousRow[wordIndex] + 1,
+        currentRow[wordIndex - 1] + 1,
+        previousRow[wordIndex - 1] + substitutionCost
+      )
     }
 
-    edits += 1
-    if (edits > 1) return false
-
-    if (query.length > word.length) queryIndex += 1
-    else if (query.length < word.length) wordIndex += 1
-    else {
-      queryIndex += 1
-      wordIndex += 1
-    }
+    previousRow = currentRow
   }
 
-  return true
+  return previousRow[word.length] <= maxEdits
 }
 
 export function matchesOrganisationSearch(org, searchText) {
-  const normalize = value => value?.replaceAll('_', ' ').toLowerCase() || ''
-  const query = normalize(searchText.trim())
+  const normalize = value =>
+    (value || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replaceAll('_', ' ')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim()
+  const query = normalize(searchText)
   if (!query) return true
 
   const searchableFields = [
     org.name,
     org.short_desc,
     org.city,
+    org.state,
     org.country,
     org.region,
     org.type
   ]
-  if (searchableFields.some(value => normalize(value).includes(query))) return true
-  if (query.length < 5 || query.includes(' ')) return false
+  const normalizedFields = searchableFields.map(normalize).filter(Boolean)
+  if (normalizedFields.some(value => value.includes(query))) return true
 
-  return searchableFields.some(value =>
-    normalize(value).split(/\s+/).some(word => isWithinOneEdit(query, word))
-  )
+  const searchableWords = normalizedFields.flatMap(value => value.split(/\s+/))
+  const queryWords = query.split(/\s+/)
+
+  return queryWords.every(queryWord => {
+    const condensedQueryWord = queryWord.replace(/(.)\1+/g, '$1')
+    const maxEdits =
+      condensedQueryWord.length >= 9 ? 2 : condensedQueryWord.length >= 5 ? 1 : 0
+    return searchableWords.some(
+      word =>
+        word === condensedQueryWord ||
+        (maxEdits > 0 && isWithinEditDistance(condensedQueryWord, word, maxEdits))
+    )
+  })
 }
 
 export function filterOrganisations(organisations, searchText, filters) {

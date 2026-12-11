@@ -1,70 +1,40 @@
-import { useState, useEffect } from 'react'
-import { supabase } from '../lib/supabaseClient'
 import { CRITICAL_HELPLINES } from '../constants/helplines'
 
 export default function HelplineBar() {
-  const [helplines, setHelplines] = useState(CRITICAL_HELPLINES)
-  const [expanded, setExpanded] = useState(false)
-
-  useEffect(() => {
-    fetchHelplines()
-  }, [])
-
-  const fetchHelplines = async () => {
-    if (!supabase) return
-
-    try {
-      const { data, error } = await supabase
-        .from('helplines_critical')
-        .select('*')
-        .eq('status', 'active')
-        .eq('region', 'india')
-        .timeout(2000)
-
-      if (error) throw error
-      if (data && data.length > 0) {
-        setHelplines(data)
-      }
-    } catch (err) {
-      console.warn('Helpline fetch failed, using fallback', err)
-    }
-  }
-
   return (
-    <div className="sticky top-24 z-30 bg-rose-700 text-white shadow-lg md:top-[72px]">
-      <div className="max-w-4xl mx-auto px-4 py-3">
-        <button
-          onClick={() => setExpanded(!expanded)}
-          aria-expanded={expanded}
-          className="flex w-full items-center justify-between rounded px-2 py-1 text-left text-lg font-bold transition hover:bg-rose-800"
-        >
-          <span>🚨 In crisis? Call now</span>
-          <span>{expanded ? '▼' : '▶'}</span>
-        </button>
-
-        {expanded && (
-          <div className="mt-3 space-y-2 pb-2">
-            {helplines.map((h) => (
-              <div key={h.id || h.name} className="rounded bg-rose-800 p-3">
-                <p className="font-semibold">{h.name}</p>
-                <p className="text-lg">
-                  <a href={`tel:${h.phone}`} className="underline hover:opacity-80">
-                    {h.phone}
-                  </a>
-                </p>
-                <p className="text-sm">{h.hours}</p>
-                <p className="text-xs opacity-75">
-                  Verified: {h.lastVerified || (h.last_verified_at ? new Date(h.last_verified_at).toLocaleDateString() : 'Unknown')}
-                </p>
-              </div>
-            ))}
-          </div>
-        )}
-
-        <p className="mt-2 text-sm italic opacity-90">
-          You don't have to figure it out alone. Bloom NOW can help you find the right support, one step at a time.
+    <section aria-labelledby="helpline-heading" className="bg-rose-700 text-white shadow-sm">
+      <div className="mx-auto max-w-6xl px-4 py-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 id="helpline-heading" className="mr-1 text-sm font-bold">
+            Immediate support · Free helplines:
+          </h2>
+          {CRITICAL_HELPLINES.map(line => (
+            <a
+              key={line.id}
+              href={`tel:${line.dialPhone}`}
+              aria-label={`Call ${line.name} in ${line.country} at ${line.phone}`}
+              className="inline-flex items-center gap-1.5 rounded-full bg-rose-800 px-3 py-1.5 text-sm transition hover:bg-rose-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              <span>{line.country}</span>
+              <span className="font-bold underline underline-offset-2">
+                {line.phone}
+              </span>
+            </a>
+          ))}
+          <a
+            href="https://findahelpline.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-full px-2 py-1 text-sm font-semibold underline underline-offset-2 hover:text-rose-100"
+          >
+            Find a verified local helpline
+          </a>
+        </div>
+        <p className="mt-1 text-xs text-rose-100">
+          Country-specific numbers. If you are in immediate danger, contact your local emergency
+          service.
         </p>
       </div>
-    </div>
+    </section>
   )
 }

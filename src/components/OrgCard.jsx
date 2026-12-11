@@ -66,7 +66,7 @@ export default function OrgCard({ org, featured = false }) {
           </div>
           {(org.city || org.country) && (
             <p className="mt-1 text-sm text-gray-500">
-              {[org.city, org.country].filter(Boolean).join(', ')}
+              {[org.city, org.state, org.country].filter(Boolean).join(', ')}
             </p>
           )}
         </div>

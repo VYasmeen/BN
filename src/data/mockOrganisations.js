@@ -195,6 +195,7 @@ export const mockOrganisations = [
     region: 'asia',
     country: 'India',
     city: 'Bangalore',
+    state: 'Karnataka',
     cost_type: 'paid',
     cost_per_session: 30,
     short_desc: 'Affordable therapy and counselling in India',
