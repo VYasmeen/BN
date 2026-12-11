@@ -23,15 +23,23 @@ const PATHS = [
 
 export default function Home({ onNavigate }) {
   return (
-    <div className="min-h-screen bg-[#fbf9f4]">
+    <div className="min-h-screen bg-gradient-to-b from-[#faf8f2] via-[#f7f8f2] to-[#fbf9f4]">
       <HelplineBar />
 
       <main className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
-        <section className="relative isolate overflow-hidden rounded-[2rem] bg-[#edf2eb] px-6 py-10 shadow-sm sm:px-10 md:grid md:min-h-[440px] md:grid-cols-[1.15fr_0.85fr] md:items-center md:gap-8 md:px-14">
-          <div className="pointer-events-none absolute -right-20 -top-20 -z-10 h-64 w-64 rounded-full border border-white/70 sm:h-80 sm:w-80" />
-          <div className="pointer-events-none absolute -bottom-28 right-24 -z-10 h-64 w-64 rounded-full bg-[#dbe5d8]/60" />
+        <section className="relative isolate overflow-hidden rounded-[2rem] border border-white/80 bg-gradient-to-br from-[#eef4eb] via-[#f4f2e9] to-[#f7eaec] px-6 py-10 shadow-[0_24px_70px_-42px_rgba(74,94,67,0.42)] sm:px-10 md:grid md:min-h-[460px] md:grid-cols-[1.15fr_0.85fr] md:items-center md:gap-8 md:px-14">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+            <div className="absolute -left-20 -top-24 h-72 w-72 rounded-full bg-[#cbdcc5]/55 blur-3xl animate-[pulse_12s_ease-in-out_infinite] motion-reduce:animate-none" />
+            <div
+              className="absolute -right-16 top-0 h-80 w-80 rounded-full bg-[#f0d7dc]/55 blur-3xl animate-[pulse_16s_ease-in-out_infinite] motion-reduce:animate-none"
+              style={{ animationDelay: '2s' }}
+            />
+            <div className="absolute -bottom-36 left-1/3 h-72 w-72 rounded-full bg-[#e6e5c9]/45 blur-3xl animate-[pulse_14s_ease-in-out_infinite] motion-reduce:animate-none" />
+            <div className="absolute right-[27%] top-12 h-64 w-64 rounded-full border border-white/60 animate-[spin_70s_linear_infinite] motion-reduce:animate-none" />
+            <div className="absolute right-[31%] top-16 h-56 w-56 rounded-full border border-white/40 animate-[spin_90s_linear_infinite_reverse] motion-reduce:animate-none" />
+          </div>
 
-          <div className="hero-entrance">
+          <div className="hero-entrance relative z-10">
             <p className="mb-4 text-sm font-bold uppercase tracking-[0.18em] text-olive-700">
               A softer place to start
             </p>
@@ -46,30 +54,31 @@ export default function Home({ onNavigate }) {
               <button
                 type="button"
                 onClick={() => onNavigate('directory')}
-                className="rounded-full bg-olive-700 px-6 py-3 font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-olive-800"
+                className="rounded-full bg-olive-700 px-6 py-3 font-semibold text-white shadow-sm transition duration-300 hover:-translate-y-0.5 hover:bg-olive-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-olive-500 focus-visible:ring-offset-2"
               >
                 Explore support
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('support-start')}
-                className="rounded-full border border-olive-300 bg-white/70 px-6 py-3 font-semibold text-olive-900 transition hover:bg-white"
+                className="rounded-full border border-olive-300/80 bg-white/70 px-6 py-3 font-semibold text-olive-900 shadow-sm backdrop-blur-sm transition duration-300 hover:-translate-y-0.5 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-olive-500 focus-visible:ring-offset-2"
               >
                 Talk it through
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('search')}
-                className="rounded-full border border-olive-300 bg-white/70 px-6 py-3 font-semibold text-olive-900 transition hover:bg-white"
+                className="rounded-full border border-olive-300/80 bg-white/70 px-6 py-3 font-semibold text-olive-900 shadow-sm backdrop-blur-sm transition duration-300 hover:-translate-y-0.5 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-olive-500 focus-visible:ring-offset-2"
               >
                 Search services
               </button>
             </div>
           </div>
 
-          <div className="hero-float relative mx-auto mt-10 flex min-h-64 w-full max-w-sm items-center justify-center md:mt-0">
-            <div className="absolute h-56 w-56 rounded-full bg-[#d9e4d4] sm:h-64 sm:w-64" />
-            <div className="relative w-full rounded-3xl border border-white/80 bg-white/85 p-6 shadow-lg backdrop-blur-sm">
+          <div className="hero-float relative z-10 mx-auto mt-10 flex min-h-64 w-full max-w-sm items-center justify-center md:mt-0">
+            <div className="absolute h-56 w-56 rounded-full bg-[#d9e4d4]/80 blur-[1px] sm:h-64 sm:w-64" />
+            <div className="absolute h-64 w-64 rounded-full border border-white/70 sm:h-72 sm:w-72" />
+            <div className="relative w-full rounded-3xl border border-white/90 bg-white/80 p-6 shadow-[0_24px_60px_-32px_rgba(55,75,51,0.45)] backdrop-blur-md">
               <div className="mb-5 flex items-center gap-3">
                 <img
                   src="/bloom-now-logo.png"
@@ -112,9 +121,9 @@ export default function Home({ onNavigate }) {
                 key={path.page}
                 type="button"
                 onClick={() => onNavigate(path.page)}
-                className="rounded-2xl border border-olive-100 bg-white p-6 text-left shadow-sm transition hover:-translate-y-1 hover:border-olive-300 hover:shadow-md"
+                className="group rounded-2xl border border-white/90 bg-white/80 p-6 text-left shadow-[0_12px_34px_-28px_rgba(55,75,51,0.55)] backdrop-blur-sm transition duration-300 hover:-translate-y-1 hover:border-olive-200 hover:bg-white hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-olive-500 focus-visible:ring-offset-2"
               >
-                <span className="mb-5 grid h-10 w-10 place-items-center rounded-full bg-blush-100 text-sm font-bold text-blush-800">
+                <span className="mb-5 grid h-10 w-10 place-items-center rounded-full bg-blush-100 text-sm font-bold text-blush-800 transition-transform duration-300 group-hover:scale-110">
                   0{index + 1}
                 </span>
                 <h3 className="text-lg font-semibold text-olive-900">{path.title}</h3>
